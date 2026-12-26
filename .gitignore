@@ -1,0 +1,10 @@
+# host toolchain provisioned by 00_setup.sh
+.venv/
+jdk/
+frida-server
+frida-server.xz
+# pulled app (do not commit the APK)
+apk/
+# run artifacts
+out/
+emulator.log
