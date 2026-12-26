@@ -1,0 +1,66 @@
+// The part of the Android Emulator's own interface that shows its screen and gives it input, cut down
+// from emulator/lib/emulator_controller.proto of the Android SDK (emulator 37.3.10).
+//
+// Copyright (C) 2018 The Android Open Source Project
+// Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
+syntax = "proto3";
+
+package android.emulation.control;
+
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Extractor.Android.Control";
+
+service EmulatorController {
+  rpc setClipboard(ClipData) returns (google.protobuf.Empty) {}
+  rpc sendKey(KeyboardEvent) returns (google.protobuf.Empty) {}
+  rpc sendTouch(TouchEvent) returns (google.protobuf.Empty) {}
+  rpc streamScreenshot(ImageFormat) returns (stream Image) {}
+}
+
+message ClipData {
+  string text = 1;
+}
+
+message KeyboardEvent {
+  enum KeyCodeType {
+    Usb = 0;
+    Evdev = 1;
+  }
+  enum KeyEventType {
+    keydown = 0;
+    keyup = 1;
+    keypress = 2;
+  }
+  KeyCodeType codeType = 1;
+  KeyEventType eventType = 2;
+  int32 keyCode = 3;
+  string key = 4;
+  string text = 5;
+}
+
+message Touch {
+  int32 x = 1;
+  int32 y = 2;
+  int32 identifier = 3;
+  int32 pressure = 4;
+}
+
+message TouchEvent {
+  repeated Touch touches = 1;
+}
+
+message ImageFormat {
+  enum ImgFormat {
+    PNG = 0;
+    RGBA8888 = 1;
+  }
+  ImgFormat format = 1;
+  uint32 width = 3;
+  uint32 height = 4;
+}
+
+message Image {
+  ImageFormat format = 1;
+  bytes image = 4;
+}

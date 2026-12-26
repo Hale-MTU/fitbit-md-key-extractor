@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Extractor.Desktop.ViewModels"
+             x:Class="Extractor.Desktop.Views.TrackerView"
+             x:DataType="vm:TrackerStep">
+  <StackPanel Spacing="16">
+    <TextBlock Classes="title" Text="Set your tracker up on your phone" />
+    <TextBlock Classes="text" Text="A tracker gets its key when it is set up with the Fitbit app, which is called Google Health now. If yours already works with that app, go on." />
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="text" Text="1.  On your phone, open the Fitbit app and sign in with your Google account." />
+        <TextBlock Classes="text" Text="2.  Set the tracker up there, and let it sync." />
+        <TextBlock Classes="text" Text="3.  Leave the tracker on that account. You sign in to the same one here later." />
+      </StackPanel>
+    </Border>
+    <TextBlock Classes="quiet" Text="Do not reset a tracker that works. Its key stays the same, but it would have to be set up again." />
+  </StackPanel>
+</UserControl>

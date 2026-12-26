@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Extractor.Desktop.ViewModels"
+             x:Class="Extractor.Desktop.Views.KeyView"
+             x:DataType="vm:KeyStep">
+  <StackPanel Spacing="16">
+    <TextBlock Classes="title" Text="Your tracker's key" />
+    <StackPanel Spacing="16" IsVisible="{Binding HasKeys}">
+      <ItemsControl ItemsSource="{Binding Cards}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:KeyCard">
+            <Border Classes="card" Margin="0,0,0,10">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="head" Text="{Binding Tracker}" />
+                <SelectableTextBlock Text="{Binding Lines}" FontFamily="monospace" FontSize="14" TextWrapping="Wrap" LineHeight="22" AutomationProperties.Name="Key" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Button Classes="accent" Content="Copy" Command="{Binding CopyCommand}" />
+        <Button Content="Save to a file" Command="{Binding SaveCommand}" />
+        <TextBlock Text="{Binding Note}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+      <TextBlock Classes="text" Text="Keep it safe, like a password: with it, someone near the tracker can connect to it. After a factory reset the key is still the same, and you need it again." />
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="head" Text="What to do with it" />
+          <TextBlock Classes="text" Text="1.  Keep the Fitbit app on your phone away from the tracker: uninstall it, or take away its Nearby devices permission. A tracker may answer only one app. Leave the tracker on your account." />
+          <TextBlock Classes="text" Text="2.  Enter the key in the app you want to use. In OpenWatch: on Home, tap Pair a watch, pick the tracker and paste the key." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    <Button Content="Try again" Command="{Binding TryAgainCommand}" IsVisible="{Binding HasError}" />
+  </StackPanel>
+</UserControl>

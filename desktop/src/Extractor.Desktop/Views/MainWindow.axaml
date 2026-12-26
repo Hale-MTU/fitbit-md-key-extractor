@@ -1,0 +1,141 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Extractor.Desktop.ViewModels"
+        xmlns:v="using:Extractor.Desktop.Views"
+        x:Class="Extractor.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Fitbit MD-key extractor"
+        Icon="/Assets/icon.png"
+        Width="1180" Height="820" MinWidth="980" MinHeight="620"
+        WindowStartupLocation="CenterScreen">
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:TrackerStep"><v:TrackerView /></DataTemplate>
+    <DataTemplate DataType="vm:ToolsStep"><v:ToolsView /></DataTemplate>
+    <DataTemplate DataType="vm:EmulatorStep"><v:EmulatorView /></DataTemplate>
+    <DataTemplate DataType="vm:AppStep"><v:AppView /></DataTemplate>
+    <DataTemplate DataType="vm:SignInStep"><v:SignInView /></DataTemplate>
+    <DataTemplate DataType="vm:KeyStep"><v:KeyView /></DataTemplate>
+    <DataTemplate DataType="vm:AnswerStep"><v:AnswerView /></DataTemplate>
+  </Window.DataTemplates>
+
+  <Panel>
+    <Grid RowDefinitions="*,Auto" ColumnDefinitions="*,Auto">
+      <!-- The choice -->
+      <ScrollViewer IsVisible="{Binding IsHome}">
+        <StackPanel MaxWidth="820" Margin="40,56" Spacing="14">
+          <TextBlock Classes="title" Text="What do you need?" />
+          <TextBlock Classes="text" Text="This app gets the MD key of your own Fitbit tracker, so other apps can talk to it. It runs the Fitbit app in an Android phone on this computer, where you sign in yourself." />
+          <Grid ColumnDefinitions="*,20,*" Margin="0,14,0,0">
+            <Button Classes="path" Command="{Binding GetKeyCommand}" AutomationProperties.Name="Get my tracker's key">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="head" Text="Get my tracker's key" />
+                <TextBlock Classes="text" Text="For a tracker that is new, or works with the Fitbit app." />
+                <TextBlock Classes="quiet" Text="Once per tracker. Do not reset a tracker that works: this needs no reset." />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="2" Classes="path" Command="{Binding FinishSetupCommand}" AutomationProperties.Name="Finish the setup after a reset">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="head" Text="Finish the setup after a reset" />
+                <TextBlock Classes="text" Text="For a tracker that was factory reset, and whose key you already have." />
+                <TextBlock Classes="quiet" Text="The key is still the same, but the tracker stays on its setup screen until Google's servers have answered it." />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <TextBlock Classes="quiet" Margin="0,10,0,0" Text="Everything is done with your own account and your own tracker. You type your password in the emulated phone, and this app does not keep it." />
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- A path -->
+      <Grid IsVisible="{Binding !IsHome}" ColumnDefinitions="220,*">
+        <Border Background="{DynamicResource SideBrush}" Padding="16,20">
+          <DockPanel>
+            <Button DockPanel.Dock="Bottom" Content="Start over" Command="{Binding GoHomeCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <ItemsControl ItemsSource="{Binding Steps}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:Step">
+                  <Border CornerRadius="8" Padding="10,9" Margin="0,0,0,4" Classes.current="{Binding IsCurrent}">
+                    <Border.Styles>
+                      <Style Selector="Border.current"><Setter Property="Background" Value="{DynamicResource CardBrush}" /></Style>
+                      <Style Selector="Border.current TextBlock.name"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+                    </Border.Styles>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                      <Panel Width="22" Height="22">
+                        <Border CornerRadius="11" BorderThickness="1" BorderBrush="{DynamicResource QuietBrush}" IsVisible="{Binding !IsDone}">
+                          <TextBlock Text="{Binding Number}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Border CornerRadius="11" Background="{DynamicResource GoodBrush}" IsVisible="{Binding IsDone}">
+                          <PathIcon Data="{StaticResource CheckIcon}" Width="12" Height="12" Foreground="{DynamicResource PageBrush}" />
+                        </Border>
+                      </Panel>
+                      <TextBlock Classes="name" Text="{Binding Name}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" RowDefinitions="*,Auto">
+          <ScrollViewer>
+            <StackPanel Margin="32,28" Spacing="16" MaxWidth="720">
+              <ContentControl Content="{Binding Current}" />
+              <Border Classes="card" IsVisible="{Binding Current.IsBusy, FallbackValue=False}">
+                <StackPanel Spacing="12">
+                  <TextBlock Classes="text" Text="{Binding Current.Status, FallbackValue='', TargetNullValue='Working'}" AutomationProperties.LiveSetting="Polite" />
+                  <ProgressBar IsIndeterminate="{Binding Current.IsBusy, FallbackValue=False}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card" IsVisible="{Binding Current.HasError, FallbackValue=False}" Background="{DynamicResource ErrorCardBrush}" BorderBrush="{DynamicResource ErrorBrush}">
+                <StackPanel Spacing="8">
+                  <SelectableTextBlock TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource ErrorBrush}" Text="{Binding Current.Error, FallbackValue=''}" AutomationProperties.LiveSetting="Assertive" />
+                  <TextBlock Classes="text" Text="{Binding Current.Hint, FallbackValue=''}" IsVisible="{Binding Current.Hint, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+          <Border Grid.Row="1" Padding="32,14" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0">
+            <DockPanel LastChildFill="False">
+              <Button Content="Back" Command="{Binding BackCommand}" IsVisible="{Binding !IsFirst}" />
+              <Button DockPanel.Dock="Right" Classes="accent" Content="{Binding Current.ContinueText, FallbackValue='Continue'}" Command="{Binding ContinueCommand}" IsEnabled="{Binding Current.CanContinue, FallbackValue=False}" />
+            </DockPanel>
+          </Border>
+        </Grid>
+      </Grid>
+
+      <!-- The emulated phone -->
+      <Border Grid.Column="1" IsVisible="{Binding HasScreen}" Background="{DynamicResource SideBrush}" Padding="16">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0" HorizontalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+              <Button Click="OnPhoneBack" ToolTip.Tip="Back" AutomationProperties.Name="Back on the phone"><PathIcon Data="{StaticResource BackIcon}" Width="16" Height="16" /></Button>
+              <Button Click="OnPhoneHome" ToolTip.Tip="Home" AutomationProperties.Name="Home on the phone"><PathIcon Data="{StaticResource HomeIcon}" Width="16" Height="16" /></Button>
+              <Button Click="OnPhonePaste" Content="Paste" ToolTip.Tip="Paste what you copied on this computer" />
+            </StackPanel>
+            <TextBlock Classes="quiet" Text="Click the phone to type on it" HorizontalAlignment="Center" />
+          </StackPanel>
+          <v:PhoneView x:Name="Phone" Screen="{Binding Screen}" MaxWidth="420" VerticalAlignment="Center" AutomationProperties.Name="The emulated phone's screen" />
+        </DockPanel>
+      </Border>
+
+      <!-- What the app did -->
+      <Expander Grid.Row="1" Grid.ColumnSpan="2" Header="Details" ExpandDirection="Up" HorizontalAlignment="Stretch" CornerRadius="0">
+        <DockPanel Height="170">
+          <Button DockPanel.Dock="Right" VerticalAlignment="Top" Content="Copy" Command="{Binding CopyLogCommand}" ToolTip.Tip="It has no key and no password in it" />
+          <ListBox ItemsSource="{Binding Log}" Background="Transparent" FontFamily="monospace" FontSize="12">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem"><Setter Property="Padding" Value="6,2" /><Setter Property="MinHeight" Value="0" /></Style>
+            </ListBox.Styles>
+          </ListBox>
+        </DockPanel>
+      </Expander>
+    </Grid>
+
+    <Border IsVisible="{Binding IsClosing}" Background="{DynamicResource PageBrush}">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16" Width="320">
+        <TextBlock Classes="head" Text="Turning the emulated phone off" HorizontalAlignment="Center" />
+        <ProgressBar IsIndeterminate="{Binding IsClosing}" />
+      </StackPanel>
+    </Border>
+  </Panel>
+</Window>

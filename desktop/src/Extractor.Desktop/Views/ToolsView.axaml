@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Extractor.Desktop.ViewModels"
+             x:Class="Extractor.Desktop.Views.ToolsView"
+             x:DataType="vm:ToolsStep">
+  <StackPanel Spacing="16">
+    <TextBlock Classes="title" Text="Get this computer ready" />
+    <TextBlock Classes="text" Text="These tools run the Fitbit app on this computer. What is missing is downloaded for you, without administrator rights." />
+    <Border Classes="card" Padding="20,8">
+      <ItemsControl ItemsSource="{Binding Rows}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ToolRow">
+            <Grid ColumnDefinitions="28,*,Auto" RowDefinitions="Auto,Auto" Margin="0,9">
+              <PathIcon Data="{StaticResource CheckIcon}" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,3,0,0" Foreground="{DynamicResource GoodBrush}" IsVisible="{Binding IsReady}" />
+              <PathIcon Data="{StaticResource WarnIcon}" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,3,0,0" Foreground="{DynamicResource WarnBrush}" IsVisible="{Binding NeedsYou}" />
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <TextBlock Classes="quiet" Text="{Binding Why}" />
+              </StackPanel>
+              <TextBlock Grid.Column="2" Classes="quiet" Text="{Binding Detail}" VerticalAlignment="Center" IsVisible="{Binding !NeedsYou}" />
+              <SelectableTextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource WarnBrush}" Text="{Binding Detail}" IsVisible="{Binding NeedsYou}" />
+              <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,6,0,0" Maximum="1" Value="{Binding Progress}" IsVisible="{Binding IsWorking}" AutomationProperties.Name="{Binding Name}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+    <StackPanel Spacing="12" IsVisible="{Binding IsMissing}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Change folder" Command="{Binding ChangeFolderCommand}" IsEnabled="{Binding IsIdle}" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Classes="quiet" Text="{Binding Folder, StringFormat='The Android tools go to {0}'}" />
+          <TextBlock Classes="quiet" Text="{Binding Space}" />
+        </StackPanel>
+      </DockPanel>
+      <TextBlock Classes="text" Foreground="{DynamicResource WarnBrush}" Text="That may not be enough space. Choose a folder on another disk, or make room first." IsVisible="{Binding IsSpaceShort}" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <CheckBox Content="I accept the Android SDK licence" IsChecked="{Binding IsLicenceAccepted}" IsEnabled="{Binding IsIdle}" />
+        <HyperlinkButton Content="Read it" Command="{Binding ReadLicenceCommand}" />
+      </StackPanel>
+      <Button Classes="accent" Content="Install what is missing" Command="{Binding InstallCommand}" />
+    </StackPanel>
+    <Button Content="Check again" Command="{Binding CheckAgainCommand}" IsVisible="{Binding !IsMissing}" IsEnabled="{Binding IsIdle}" />
+  </StackPanel>
+</UserControl>

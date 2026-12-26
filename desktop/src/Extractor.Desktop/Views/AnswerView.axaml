@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:a="using:Extractor.Android"
+             xmlns:vm="using:Extractor.Desktop.ViewModels"
+             x:Class="Extractor.Desktop.Views.AnswerView"
+             x:DataType="vm:AnswerStep">
+  <StackPanel Spacing="16">
+    <TextBlock Classes="title" Text="Finish the tracker's setup" />
+    <TextBlock Classes="text" Text="First pair the tracker with its key in the app on your phone. It keeps showing its setup screen, and that is expected. Keep it close to the phone." />
+    <StackPanel Spacing="6" IsVisible="{Binding HasSeveral}">
+      <TextBlock Classes="text" Text="Which tracker was reset?" />
+      <ComboBox ItemsSource="{Binding Trackers}" SelectedItem="{Binding Tracker}" PlaceholderText="Choose" AutomationProperties.Name="Tracker">
+        <ComboBox.ItemTemplate><DataTemplate x:DataType="a:Tracker"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+      </ComboBox>
+    </StackPanel>
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="head" Text="With two files" />
+        <TextBlock Classes="text" Text="1.  In OpenWatch, open the tracker. Under Finish its setup, tap Use a computer instead, then Save the tracker's request. Copy that file to this computer." />
+        <TextBlock Classes="text" Text="2.  Choose it here, and save the answer." />
+        <Button Classes="accent" Content="Choose the request" Command="{Binding AnswerFileCommand}" />
+        <StackPanel Spacing="10" IsVisible="{Binding HasAnswer}">
+          <TextBlock Classes="text" FontWeight="SemiBold" Foreground="{DynamicResource GoodBrush}" Text="{Binding Answered}" AutomationProperties.LiveSetting="Polite" />
+          <Button Content="Save the answer again" Command="{Binding SaveAnswerCommand}" />
+        </StackPanel>
+        <TextBlock Classes="text" Text="3.  Copy the answer to the phone and load it in the same place in OpenWatch. Then delete both files, on the phone and here." />
+      </StackPanel>
+    </Border>
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="head" Text="Or with the phone connected" />
+        <TextBlock Classes="text" Text="Needs USB debugging on the phone, and OpenWatch with the tracker opened in it once. There is nothing to copy." />
+        <TextBlock Classes="text" Text="{Binding Phone.Advice}" AutomationProperties.LiveSetting="Polite" />
+        <ComboBox ItemsSource="{Binding Phone.Phones}" SelectedItem="{Binding Phone.Selected}" IsVisible="{Binding Phone.HasSeveral}" AutomationProperties.Name="Phone">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="a:AdbDevice"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <CheckBox Content="The tracker is set up already: only set its clock (not tried yet)" IsChecked="{Binding IsOnlyClock}" />
+        <Button Content="Finish the setup" Command="{Binding SetUpWithPhoneCommand}" />
+        <TextBlock Classes="text" FontWeight="SemiBold" Foreground="{DynamicResource GoodBrush}" Text="The tracker is set up." IsVisible="{Binding IsTrackerSetUp}" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+    </Border>
+    <TextBlock Classes="quiet" Text="Either way, the request goes to Google's servers on the account you signed in with, as the Fitbit app would send it. It can hold what the tracker recorded. An answer works once: after another reset, start with a new request." />
+    <Button Content="Try again" Command="{Binding TryAgainCommand}" IsVisible="{Binding HasError}" />
+  </StackPanel>
+</UserControl>

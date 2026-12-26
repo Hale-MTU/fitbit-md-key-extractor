@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:a="using:Extractor.Android"
+             xmlns:vm="using:Extractor.Desktop.ViewModels"
+             x:Class="Extractor.Desktop.Views.AppView"
+             x:DataType="vm:AppStep">
+  <StackPanel Spacing="16">
+    <TextBlock Classes="title" Text="Put the Fitbit app on it" />
+    <TextBlock Classes="text" Text="The emulated phone has no Google Play, so the app is copied from a phone that has it. That phone is only read, and nothing on it changes." />
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="head" Text="Copy it from your phone" />
+        <TextBlock Classes="quiet" Text="To turn on USB debugging: in the phone's Settings, under About phone, tap Build number seven times. Then turn on USB debugging under System, Developer options. You can turn it off again afterwards." />
+        <TextBlock Classes="text" Text="{Binding Phone.Advice}" AutomationProperties.LiveSetting="Polite" />
+        <ComboBox ItemsSource="{Binding Phone.Phones}" SelectedItem="{Binding Phone.Selected}" IsVisible="{Binding Phone.HasSeveral}" AutomationProperties.Name="Phone">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="a:AdbDevice"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Classes="accent" Content="Copy the app" Command="{Binding CopyFromPhoneCommand}" />
+      </StackPanel>
+    </Border>
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="head" Text="Or use files you have" />
+        <TextBlock Classes="text" Text="Pick base.apk and all of its split_config files together." />
+        <Button Content="Choose files" Command="{Binding PickFilesCommand}" IsEnabled="{Binding IsIdle}" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

@@ -8,3 +8,6 @@ apk/
 # run artifacts
 out/
 emulator.log
+# build output of the desktop app
+bin/
+obj/

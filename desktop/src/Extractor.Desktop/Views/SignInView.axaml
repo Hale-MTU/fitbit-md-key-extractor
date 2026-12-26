@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Extractor.Desktop.ViewModels"
+             x:Class="Extractor.Desktop.Views.SignInView"
+             x:DataType="vm:SignInStep">
+  <StackPanel Spacing="16">
+    <TextBlock Classes="title" Text="Sign in to the Fitbit app" />
+    <TextBlock Classes="text" Text="Use the Google account your tracker is on. You type your password on the emulated phone, straight into Google's own page. This app does not keep it." />
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="text" IsVisible="{Binding IsScreenHere}" Text="1.  Click the phone on the right, and sign in there. Your keyboard types on it, and Ctrl+V pastes." />
+        <TextBlock Classes="text" IsVisible="{Binding !IsScreenHere}" Text="1.  The emulator was already running, in a window of its own. Sign in there. To have it inside this app the next time, close that window first." />
+        <TextBlock Classes="text" Text="2.  Go on until you see the app's Home screen." />
+        <TextBlock Classes="text" Text="3.  Wait a moment, until your tracker shows up here." />
+      </StackPanel>
+    </Border>
+    <Border Classes="card" IsVisible="{Binding !HasTrackers}">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="text" Text="Waiting for you to sign in" IsVisible="{Binding !IsSignedIn}" />
+        <TextBlock Classes="text" Text="You are signed in. Waiting for your tracker to show up. If it does not, pull the app's Home screen down to refresh it." IsVisible="{Binding IsSignedIn}" />
+        <ProgressBar IsIndeterminate="{Binding !HasTrackers}" />
+      </StackPanel>
+    </Border>
+    <Border Classes="card" IsVisible="{Binding HasTrackers}" Background="{DynamicResource GoodCardBrush}" BorderBrush="{DynamicResource GoodBrush}">
+      <TextBlock Classes="text" FontWeight="SemiBold" Text="{Binding Found, StringFormat='Found on your account: {0}'}" AutomationProperties.LiveSetting="Polite" />
+    </Border>
+    <Button Content="Open the Fitbit app again" Command="{Binding OpenAppCommand}" IsEnabled="{Binding IsIdle}" />
+  </StackPanel>
+</UserControl>

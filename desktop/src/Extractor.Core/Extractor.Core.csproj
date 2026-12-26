@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Extractor</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Extractor.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Unpacks frida-inject, which is published as .xz only. -->
+    <PackageReference Include="SharpCompress" Version="1.0.0" />
+    <!-- The emulator's screen, inside the app's window. -->
+    <PackageReference Include="Grpc.Net.Client" Version="2.85.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.37.1" />
+    <PackageReference Include="Grpc.Tools" Version="2.86.0" PrivateAssets="all" />
+    <Protobuf Include="Android\emulator_control.proto" GrpcServices="Client" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The same hooks the scripts use: one copy, at the top of the repository. -->
+    <EmbeddedResource Include="..\..\..\frida\extract.template.js" LogicalName="extract.template.js" />
+    <EmbeddedResource Include="..\..\..\frida\setup.template.js" LogicalName="setup.template.js" />
+  </ItemGroup>
+</Project>

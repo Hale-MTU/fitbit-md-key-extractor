@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Extractor.Desktop.ViewModels"
+             x:Class="Extractor.Desktop.Views.EmulatorView"
+             x:DataType="vm:EmulatorStep">
+  <StackPanel Spacing="16">
+    <TextBlock Classes="title" Text="Start the emulated phone" />
+    <TextBlock Classes="text" Text="It is an Android phone that runs inside this app, and appears on the right. What you do on it stays on it until the next time, and closing this app turns it off." />
+    <Button Content="Try again" Command="{Binding TryAgainCommand}" IsVisible="{Binding HasError}" />
+  </StackPanel>
+</UserControl>

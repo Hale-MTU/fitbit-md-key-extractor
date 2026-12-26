@@ -1,6 +1,6 @@
 // Has the app's OWN sync client send what a tracker has for the vendor's servers, and says where
 // the answer was put. The app signs the request in and unpacks the answer; nothing here reads either.
-// __REQUEST_B64__, __NAME__ and __DRY_RUN__ are filled in by 60_answer_setup.sh.
+// __REQUEST_B64__, __NAME__ and __DRY_RUN__ are filled in by 60_answer_setup.sh, and by the desktop app.
 var REQUEST = '__REQUEST_B64__';
 var NAME = '__NAME__';
 var DRY_RUN = __DRY_RUN__;

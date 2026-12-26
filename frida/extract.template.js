@@ -1,7 +1,7 @@
 // Fitbit MD-key extractor hook.
 // Invokes the app's OWN authenticated keys fetcher for each device encodedId and
 // captures the parsed BowieKeyData(type, key, keyId). No BLE / tracker required.
-// __IDS_JSON__ is replaced by 50_extract_keys.sh with [["<encodedId>","<name>"], ...].
+// __IDS_JSON__ is replaced by 50_extract_keys.sh, and by the desktop app, with [["<encodedId>","<name>"], ...].
 var IDS = __IDS_JSON__;
 
 Java.perform(function () {

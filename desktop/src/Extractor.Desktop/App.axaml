@@ -1,0 +1,103 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Extractor.Desktop.App"
+             Name="Fitbit MD-key extractor"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="PageBrush" Color="#FCFCFF" />
+          <SolidColorBrush x:Key="SideBrush" Color="#EFF1F4" />
+          <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="LineBrush" Color="#D5DAdf" />
+          <SolidColorBrush x:Key="TextBrush" Color="#1A1C1E" />
+          <SolidColorBrush x:Key="QuietBrush" Color="#4F585E" />
+          <SolidColorBrush x:Key="AccentBrush" Color="#006E8F" />
+          <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="GoodBrush" Color="#2F6F4F" />
+          <SolidColorBrush x:Key="WarnBrush" Color="#8A5100" />
+          <SolidColorBrush x:Key="ErrorBrush" Color="#BA1A1A" />
+          <SolidColorBrush x:Key="ErrorCardBrush" Color="#FFEDEA" />
+          <SolidColorBrush x:Key="GoodCardBrush" Color="#E3F3EA" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="PageBrush" Color="#111416" />
+          <SolidColorBrush x:Key="SideBrush" Color="#191D20" />
+          <SolidColorBrush x:Key="CardBrush" Color="#1D2124" />
+          <SolidColorBrush x:Key="LineBrush" Color="#363D42" />
+          <SolidColorBrush x:Key="TextBrush" Color="#E2E3E6" />
+          <SolidColorBrush x:Key="QuietBrush" Color="#AEB7BD" />
+          <SolidColorBrush x:Key="AccentBrush" Color="#82D2F2" />
+          <SolidColorBrush x:Key="OnAccentBrush" Color="#003547" />
+          <SolidColorBrush x:Key="GoodBrush" Color="#8FD6AE" />
+          <SolidColorBrush x:Key="WarnBrush" Color="#FFB868" />
+          <SolidColorBrush x:Key="ErrorBrush" Color="#FFB4AB" />
+          <SolidColorBrush x:Key="ErrorCardBrush" Color="#3B1614" />
+          <SolidColorBrush x:Key="GoodCardBrush" Color="#16301F" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <StreamGeometry x:Key="CheckIcon">M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z</StreamGeometry>
+      <StreamGeometry x:Key="WarnIcon">M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z</StreamGeometry>
+      <StreamGeometry x:Key="BackIcon">M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z</StreamGeometry>
+      <StreamGeometry x:Key="HomeIcon">M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z</StreamGeometry>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#006E8F" />
+        <ColorPaletteResources x:Key="Dark" Accent="#82D2F2" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource PageBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="FontSize" Value="14" />
+    </Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="26" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.head">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.text">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="LineHeight" Value="21" />
+    </Style>
+    <Style Selector="TextBlock.quiet">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource QuietBrush}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="LineHeight" Value="19" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="20" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="16,9" />
+    </Style>
+    <Style Selector="Button.path">
+      <Setter Property="Padding" Value="24" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+  </Application.Styles>
+</Application>
