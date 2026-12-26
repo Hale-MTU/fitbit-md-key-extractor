@@ -31,13 +31,17 @@ For [OpenWatch](https://github.com/Hale-MTU/OpenWatch), its guide "Connect a Fit
 
 ## The desktop app
 
-It is in [`desktop/`](desktop), made with [Avalonia](https://avaloniaui.net) and .NET. To run it from
-here you need the .NET 10 SDK, and nothing else of the prerequisites below:
+Get it from the [releases](https://github.com/Hale-MTU/fitbit-md-key-extractor/releases). It needs none of the
+prerequisites below, and no .NET:
 
-```bash
-cd desktop
-dotnet run --project src/Extractor.Desktop
-```
+| Your computer | File | To start it |
+|---------------|------|-------------|
+| Linux (x86-64) | `…-linux-x64.tar.gz` | Unpack it and run `./fitbit-md-extractor` |
+| Windows (x86-64) | `…-windows-x64.exe` | Open it. At the warning choose *More info*, then *Run anyway* |
+| Mac with Apple silicon | `…-macos-apple-silicon.zip` | Unpack it and open the app. Close the warning, then choose *Open Anyway* in System Settings → Privacy & Security |
+| Mac with Intel | `…-macos-intel.zip` | The same |
+
+The warnings are there because the builds carry no certificate. Each file has its SHA-256 beside it.
 
 Pick a path, and it stops only where it needs you:
 
@@ -71,19 +75,21 @@ Good to know:
 
 **What has been tried,** on Linux on 2026-12-26: installing the tools, the emulator in the window, the sign-in
 page, and the key of a Charge 6, which was the same as the scripts'. Not tried: *Finish the setup* with a real
-request, which has only been checked without sending anything, and Windows and macOS, for which it is written
-but has never run.
+request, which has only been checked without sending anything. On Windows and macOS the tests pass and the window
+opens, on GitHub's machines; nobody has gone through the steps there yet.
 
 ### Working on it
 
+The app is in [`desktop/`](desktop), made with [Avalonia](https://avaloniaui.net) and .NET. You need the .NET 10 SDK.
+
 ```bash
 cd desktop
-dotnet test                 # needs no emulator, phone or internet
-dotnet publish src/Extractor.Desktop -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -p:DebugType=none -o out
+dotnet run --project src/Extractor.Desktop
+dotnet test                              # needs no emulator, phone or internet
+../scripts/package-desktop.sh linux-x64  # the file of a release, in desktop/out/release/
 ```
 
-The second one makes a single file of about 100 MB that needs no .NET. For Windows use `-r win-x64` (only the
-`.exe` is needed), for a Mac `-r osx-arm64` or `-r osx-x64`.
+The last one also takes `win-x64`, and on a Mac `osx-arm64` and `osx-x64`.
 
 | folder | what is in it |
 |--------|---------------|
@@ -97,6 +103,20 @@ The second one makes a single file of about 100 MB that needs no .NET. For Windo
 - Frida runs on the emulator itself (`frida-inject`). Since Frida 17 a script has to bring the bridge to Java,
   which the app takes out of the `frida-tools` package.
 - The emulator's screen and input go through its own gRPC interface, as in Android Studio.
+
+### Releasing it
+
+```bash
+scripts/release.sh 0.2.0 notes.md
+```
+
+It sets the version, commits it, makes the tag `v0.2.0` with the notes as its message, and pushes `main` and the tag
+to both remotes, `github` and `origin`. On GitHub the tag starts `.github/workflows/release.yml`: the tests on the three
+systems, a build on each, a start of each build, and then the release with the notes and the files. If anything
+fails, nothing is published.
+
+To try a change to the packaging, start the `release` workflow by hand: it does all of it but publish, and the
+builds are in the run, with a picture of the open window on Windows and macOS.
 
 ## How it works
 
