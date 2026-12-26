@@ -90,9 +90,12 @@ step‑tracker) is skipped by default; set `KEEP_MOBILETRACK=1` to include it.
 ## After a factory reset — end the tracker's setup  (optional)
 
 A tracker that was reset still takes the same MD key, but stays on its setup screen and shares no
-measurements. It waits for a sync with the vendor's servers: the stock app reads `GET /sync/dump`,
-sends it on, and writes the servers' answer to `PUT /sync/response`. This stage does that without
-the stock app on the phone:
+measurements. The simplest way out is to set it up with the stock app once more; its MD key stays the
+same.
+
+This stage does without the stock app on the phone. The tracker waits for a sync with the vendor's
+servers: the stock app reads `GET /sync/dump`, sends it on, and writes the servers' answer to
+`PUT /sync/response`. Here the emulator's stock app gets the answer instead:
 
 1. Pair the tracker with its MD key in an app that takes part, such as
    [OpenWatch](https://github.com/Hale-MTU/OpenWatch), and open it there.
