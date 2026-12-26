@@ -87,6 +87,28 @@ can skip this.)
 The result is printed and saved to `out/md_keys.txt`. "MobileTrack" (the phone
 step‑tracker) is skipped by default; set `KEEP_MOBILETRACK=1` to include it.
 
+## After a factory reset — answer the tracker's setup request  (optional)
+
+A tracker that was reset still takes the same MD key, but stays on its setup screen and shares no
+measurements. It waits for a sync with the vendor's servers: the stock app reads `GET /sync/dump`,
+sends it on, and writes the servers' answer to `PUT /sync/response`. Your own software can do the
+reading and the writing in a session opened with the MD key; this stage does the part in between.
+
+```bash
+./60_answer_setup.sh --check             # checks the app's internals, sends nothing
+./60_answer_setup.sh [REQUEST_FILE]      # writes out/fitbit-setup-answer.bin
+```
+
+- `REQUEST_FILE` is what the tracker answered `/sync/dump` with, byte for byte. Without it, the
+  script takes `Download/fitbit-setup-request.bin` from a phone connected over adb, and puts
+  `Download/fitbit-setup-answer.bin` there.
+- It needs the emulator from stages 20-40, signed in to the account the tracker is on.
+- **The request goes to the vendor's servers on your account**, sent by the app's own sync client. It
+  can hold what the tracker recorded.
+- With several trackers on the account, set `TRACKER_NAME` to the one that was reset.
+- Write the answer to the tracker soon: it seems to set the clock to the time the answer was made.
+- Done once, on a Charge 6: about 31 KB in, 90 KB back, and the tracker left its setup screen.
+
 ## Notes & troubleshooting
 
 - `50` reads `device_database.core_device` for each device's `encodedId`; if your
@@ -97,4 +119,6 @@ step‑tracker) is skipped by default; set `KEEP_MOBILETRACK=1` to include it.
   names (`oly`, `ome`) can change between app versions — if `50` reports `ERR`,
   re‑derive them from a fresh decompile (look for `BowieApi.fetchKey` and the
   `Single<BowieApi>` it is created from).
+- `60` relies on `qui.O()` (the sync client), `sfg.d`, `sfl`, `sfm` and `aivy`. If `--check` fails after an
+  app update, look for the class that builds `devices/client/tracker/data/`.
 - Keep the app version in `apk/` reasonably current with the account.
