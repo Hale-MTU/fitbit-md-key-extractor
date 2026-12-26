@@ -87,27 +87,35 @@ can skip this.)
 The result is printed and saved to `out/md_keys.txt`. "MobileTrack" (the phone
 step‑tracker) is skipped by default; set `KEEP_MOBILETRACK=1` to include it.
 
-## After a factory reset — answer the tracker's setup request  (optional)
+## After a factory reset — end the tracker's setup  (optional)
 
 A tracker that was reset still takes the same MD key, but stays on its setup screen and shares no
 measurements. It waits for a sync with the vendor's servers: the stock app reads `GET /sync/dump`,
-sends it on, and writes the servers' answer to `PUT /sync/response`. Your own software can do the
-reading and the writing in a session opened with the MD key; this stage does the part in between.
+sends it on, and writes the servers' answer to `PUT /sync/response`. This stage does that without
+the stock app on the phone:
+
+1. Pair the tracker with its MD key in an app that takes part, such as
+   [OpenWatch](https://github.com/Hale-MTU/OpenWatch), and open it there.
+2. With the phone connected over adb, run `./60_answer_setup.sh`.
+
+It starts the emulator if it is off, has the app on the phone read the request, has the stock app's own
+sync client on the emulator get the answer, and has it written to the tracker. Under a minute, with
+nothing to tap. Other ways to run it:
 
 ```bash
-./60_answer_setup.sh --check             # checks the app's internals, sends nothing
-./60_answer_setup.sh [REQUEST_FILE]      # writes out/fitbit-setup-answer.bin
+./60_answer_setup.sh --again         # for a tracker already set up: sets its clock
+./60_answer_setup.sh REQUEST_FILE    # only the answer, to out/fitbit-setup-answer.bin
+./60_answer_setup.sh --check         # checks the stock app's internals, sends nothing
 ```
 
-- `REQUEST_FILE` is what the tracker answered `/sync/dump` with, byte for byte. Without it, the
-  script takes `Download/fitbit-setup-request.bin` from a phone connected over adb, and puts
-  `Download/fitbit-setup-answer.bin` there.
-- It needs the emulator from stages 20-40, signed in to the account the tracker is on.
-- **The request goes to the vendor's servers on your account**, sent by the app's own sync client. It
-  can hold what the tracker recorded.
+- **The request goes to the vendor's servers on your account.** It can hold what the tracker recorded.
+- The emulator must be signed in to the account the tracker is on (stages 20-40).
+- An answer is good once: after another reset the tracker refuses it. It also seems to set the clock to
+  the time it was made, so write it to the tracker soon.
 - With several trackers on the account, set `TRACKER_NAME` to the one that was reset.
-- Write the answer to the tracker soon: it seems to set the clock to the time the answer was made.
-- Done once, on a Charge 6: about 31 KB in, 90 KB back, and the tracker left its setup screen.
+- An app takes part through a content provider that only adb can reach; the script's first lines
+  describe it. Set `SETUP_APPS` to its package.
+- Done twice, on a Charge 6: 9-31 KB in, about 90 KB back. `--again` is not yet tried.
 
 ## Notes & troubleshooting
 
