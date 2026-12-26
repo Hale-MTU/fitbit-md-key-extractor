@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stage 4 — launch the app and wait for you to sign in to the SAME Google
-# account your Fitbit tracker is onboarded under (see README step 1).
+# account your Fitbit tracker is onboarded under (see README path 1, step 1).
 # Credentials are typed by YOU in the emulator; this script never handles them.
 source "$(dirname "$0")/lib.sh"
 

@@ -14,7 +14,7 @@ DB=/data/data/$PKG/databases/device_database
 log "reading devices from core_device…"
 # rows: encodedId|deviceName   (char(124)='|' avoids quote nesting; skip MobileTrack unless KEEP_MOBILETRACK=1)
 RAW="$(adb shell "su 0 sqlite3 \"$DB\" \"select encodedId||char(124)||deviceName from core_device\"" | tr -d '\r')"
-[ -n "$RAW" ] || die "no devices in core_device — onboard your tracker on the phone first (README step 1)"
+[ -n "$RAW" ] || die "no devices in core_device — onboard your tracker on the phone first (README path 1, step 1)"
 
 IDS_JSON="["
 mapfile -t DEVLINES < <(printf '%s\n' "$RAW")
