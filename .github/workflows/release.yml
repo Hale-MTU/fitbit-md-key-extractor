@@ -1,0 +1,112 @@
+# The release of the desktop app. A pushed vX.Y.Z tag (scripts/release.sh)
+# tests, builds and publishes that version for Linux, Windows and macOS.
+#
+# A manual run does the same and stops before publishing: its builds are the
+# run's artifacts. It is the way to try a change to this file or to packaging.
+#
+#   context: the tag must be the version in desktop/Directory.Build.props, on a
+#     commit of main.
+#   verify: the tests on the three systems (verify.yml).
+#   build: one self-contained build for each system, made on that system and
+#     started there once. On Windows and macOS a picture of the open window is
+#     kept with the run (window-*).
+#   publish: the GitHub release, with the tag's message as its notes. Only here,
+#     so a build that fails anywhere publishes nothing.
+#
+# Nothing is signed by a certificate: Windows and macOS warn at the first start,
+# and the release notes say what to do then.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  context:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - if: github.ref_type == 'tag'
+        run: |
+          version="$(scripts/version.sh)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, and desktop/Directory.Build.props says $version."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main."
+            exit 1
+          fi
+
+  verify:
+    needs: context
+    uses: ./.github/workflows/verify.yml
+
+  build:
+    needs: context
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-x64, os: ubuntu-26.04 }
+          - { rid: win-x64, os: windows-2025 }
+          - { rid: osx-arm64, os: macos-26 }
+          - { rid: osx-x64, os: macos-26-intel }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      AVALONIA_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: scripts/package-desktop.sh ${{ matrix.rid }}
+      - run: scripts/ci-start-check.sh ${{ matrix.rid }}
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: window-${{ matrix.rid }}
+          path: desktop/out/window.png
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.rid }}
+          path: desktop/out/release/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: [verify, build]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/publish-github-release.sh "$GITHUB_REF_NAME" release
