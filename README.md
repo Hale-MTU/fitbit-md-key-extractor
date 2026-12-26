@@ -32,7 +32,7 @@ For [OpenWatch](https://github.com/Hale-MTU/OpenWatch), its guide "Connect a Fit
 ## The desktop app
 
 It is in [`desktop/`](desktop), made with [Avalonia](https://avaloniaui.net) and .NET. To run it from
-here you need the .NET 9 SDK, and nothing else of the prerequisites below:
+here you need the .NET 10 SDK, and nothing else of the prerequisites below:
 
 ```bash
 cd desktop

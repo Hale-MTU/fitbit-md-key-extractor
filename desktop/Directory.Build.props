@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <!-- Runs on a newer .NET too when only that one is installed. -->
     <RollForward>Major</RollForward>
     <LangVersion>latest</LangVersion>
@@ -10,8 +10,4 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <Version>0.1.0</Version>
   </PropertyGroup>
-  <!-- Avalonia 12 needs a newer compiler than the one in the SDKs before 9.0.300. -->
-  <ItemGroup Condition="$([MSBuild]::VersionLessThan('$(NETCoreSdkVersion)', '9.0.300'))">
-    <PackageReference Include="Microsoft.Net.Compilers.Toolset" Version="4.14.0" PrivateAssets="all" />
-  </ItemGroup>
 </Project>
