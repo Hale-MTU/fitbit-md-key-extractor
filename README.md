@@ -263,3 +263,11 @@ Tried on a Charge 6, once with files and once over adb: 9-31 KB in, about 90 KB 
 - Keep the app version in `apk/` reasonably current with the account.
 - In the desktop app, these errors read "not built the way this app knows it" (`50`) and "did not get an
   answer" (`60`).
+
+## Licence
+
+Free software under the GNU Affero General Public License, version 3 or (at your option) any later version
+(AGPL-3.0-or-later), the same as OpenVitals and OpenWatch. See [LICENSE](LICENSE).
+
+`desktop/src/Extractor.Core/Android/emulator_control.proto` comes from the Android Open Source Project, under the
+Apache License 2.0. The Fitbit app is not part of this repository or of its releases.
